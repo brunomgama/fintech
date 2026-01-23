@@ -1,38 +1,21 @@
-import { useOAuth, useSignIn } from '@clerk/clerk-expo'
+import { supabase } from '@/lib/supabase'
 import { Ionicons } from '@expo/vector-icons'
 import { BlurView } from 'expo-blur'
-import * as Linking from 'expo-linking'
 import { Link, useRouter } from 'expo-router'
 import { useVideoPlayer, VideoView } from 'expo-video'
-import * as WebBrowser from 'expo-web-browser'
 import React from 'react'
-import { KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-// Required for Clerk OAuth to work correctly on mobile
-export const useWarmUpBrowser = () => {
-  React.useEffect(() => {
-    void WebBrowser.warmUpAsync()
-    return () => {
-      void WebBrowser.coolDownAsync()
-    }
-  }, [])
-}
-
-WebBrowser.maybeCompleteAuthSession()
-
-export default function Page() {
-  useWarmUpBrowser()
-  const { signIn, setActive, isLoaded } = useSignIn()
+export default function SignIn() {
   const router = useRouter()
 
-  // State for Email/Password
+  // State
   const [emailAddress, setEmailAddress] = React.useState('')
   const [password, setPassword] = React.useState('')
+  const [loading, setLoading] = React.useState(false)
 
-  // Setup OAuth (Google)
-  const { startOAuthFlow } = useOAuth({ strategy: 'oauth_google' })
-
+  // Video Background Setup
   const player = useVideoPlayer(
     require("@/assets/videos/intro_final.mp4"),
     (player) => {
@@ -44,42 +27,58 @@ export default function Page() {
 
   // --- Email/Password Sign In Handler ---
   const onSignInPress = async () => {
-    if (!isLoaded) return
-
+    setLoading(true)
+    
     try {
-      const signInAttempt = await signIn.create({
-        identifier: emailAddress,
+      const { error } = await supabase.auth.signInWithPassword({
+        email: emailAddress,
         password,
       })
 
-      if (signInAttempt.status === 'complete') {
-        await setActive({ session: signInAttempt.createdSessionId })
-        router.replace('/(app)')
+      if (error) {
+        Alert.alert('Sign In Failed', error.message)
       } else {
-        console.error(JSON.stringify(signInAttempt, null, 2))
+        // Successful sign-in
+        // The AuthContext in _layout.tsx will detect the session change 
+        // and automatically redirect to /(app), but we can help it along:
+        router.replace('/(app)')
       }
     } catch (err: any) {
-      console.error(JSON.stringify(err, null, 2))
+      Alert.alert('Error', err.message)
+    } finally {
+      setLoading(false)
     }
   }
 
   // --- Google Sign In Handler ---
-  const onGoogleSignInPress = React.useCallback(async () => {
+  const onGoogleSignInPress = async () => {
+    setLoading(true)
     try {
-      const { createdSessionId, signIn, signUp, setActive } = await startOAuthFlow({
-        redirectUrl: Linking.createURL('/dashboard', { scheme: 'template-prj' }),
+      // 1. Start OAuth flow
+      // NOTE: Ensure you have added your Deep Link (e.g., template-prj://) 
+      // to the "Redirect URLs" in your Supabase Auth Settings.
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          // This should match the scheme in your app.json
+          redirectTo: 'template-prj://google-auth', 
+        },
       })
 
-      if (createdSessionId) {
-        setActive!({ session: createdSessionId })
-        router.replace('/(app)')
-      } else {
-        // Use signIn or signUp for next steps such as MFA
+      if (error) {
+        Alert.alert('OAuth Error', error.message)
+      } else if (data.url) {
+        // Use expo-web-browser or Linking to open the URL if not handled automatically
+        // For managed Expo workflows, supabase usually handles the redirect logic 
+        // if the URL scheme is set up correctly.
       }
-    } catch (err) {
-      console.error('OAuth error', err)
+      
+    } catch (err: any) {
+      Alert.alert('Error', err.message)
+    } finally {
+      setLoading(false)
     }
-  }, [])
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -105,38 +104,24 @@ export default function Page() {
                 <Text className="text-white/80 mb-2 ml-1 text-sm font-medium">
                   Email
                 </Text>
-                <TextInput
-                  placeholder="hello@example.com"
-                  placeholderTextColor="#9CA3AF"
-                  className="w-full h-12 mb-4 bg-white/10 rounded-xl px-4 text-white border border-white/10"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  value={emailAddress}
-                  onChangeText={setEmailAddress}
-                />
+                <TextInput placeholder="hello@example.com" placeholderTextColor="#9CA3AF" className="w-full h-12 mb-4 bg-white/10 rounded-xl px-4 text-white border border-white/10"
+                 keyboardType="email-address" autoCapitalize="none" value={emailAddress} onChangeText={setEmailAddress}/>
               </View>
 
               <View>
                 <Text className="text-white/80 mb-2 ml-1 text-sm font-medium">
                   Password
                 </Text>
-                <TextInput
-                  placeholder="••••••••"
-                  placeholderTextColor="#9CA3AF"
-                  className="w-full h-12 mb-4 bg-white/10 rounded-xl px-4 text-white border border-white/10"
-                  secureTextEntry
-                  value={password}
-                  onChangeText={setPassword}
-                />
+                <TextInput placeholder="••••••••" placeholderTextColor="#9CA3AF" className="w-full h-12 mb-4 bg-white/10 rounded-xl px-4 text-white border border-white/10"
+                 secureTextEntry value={password} onChangeText={setPassword}/>
               </View>
             </View>
 
             {/* Log In Button */}
-            <TouchableOpacity 
-              onPress={onSignInPress} 
-              className="w-full h-12 bg-[#6096B4] rounded-3xl justify-center items-center mt-6"
-            >
-              <Text className="text-white font-bold text-lg shadow-lg">Log In</Text>
+            <TouchableOpacity onPress={onSignInPress}disabled={loading} className={`w-full h-12 bg-[#6096B4] rounded-3xl justify-center items-center mt-6 ${loading ? 'opacity-70' : ''}`}>
+              <Text className="text-white font-bold text-lg shadow-lg">
+                {loading ? 'Signing in...' : 'Log In'}
+              </Text>
             </TouchableOpacity>
 
             {/* Divider */}

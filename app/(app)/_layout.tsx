@@ -1,28 +1,14 @@
-import { useAuth } from '@clerk/clerk-expo';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useRouter, useSegments } from 'expo-router';
 import { Icon, Label, NativeTabs, VectorIcon } from 'expo-router/unstable-native-tabs';
-import { useEffect } from 'react';
 import { Platform } from 'react-native';
-
+import { useAuth } from '../../context/AuthContext';
 
 export default function TabLayout() {
-    const { isSignedIn, isLoaded } = useAuth();
-    const router = useRouter();
-    const segments = useSegments();
+    const { session, loading } = useAuth();
+
+    if (loading) return null;
     
-    useEffect(() => {
-      if (!isLoaded) return;
-      const inAuthGroup = segments[0] === "(auth)";
-    
-      if (!isSignedIn && !inAuthGroup) {
-        router.replace("/(auth)/sign-in");
-      }
-    }, [isSignedIn, isLoaded, segments]);
-    
-    if (!isLoaded || !isSignedIn) {
-      return null;
-    }
+    if (!session) return null;
 
     return (
         <NativeTabs>
