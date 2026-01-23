@@ -54,9 +54,8 @@ export default function Page() {
 
       if (signInAttempt.status === 'complete') {
         await setActive({ session: signInAttempt.createdSessionId })
-        router.replace('/(app)') // Verify this matches your folder name (app vs apps)
+        router.replace('/(app)')
       } else {
-        // Use JSON.stringify for better error visibility in logs
         console.error(JSON.stringify(signInAttempt, null, 2))
       }
     } catch (err: any) {
@@ -68,7 +67,7 @@ export default function Page() {
   const onGoogleSignInPress = React.useCallback(async () => {
     try {
       const { createdSessionId, signIn, signUp, setActive } = await startOAuthFlow({
-        redirectUrl: Linking.createURL('/dashboard', { scheme: 'myapp' }),
+        redirectUrl: Linking.createURL('/dashboard', { scheme: 'template-prj' }),
       })
 
       if (createdSessionId) {
@@ -85,12 +84,8 @@ export default function Page() {
   return (
     <SafeAreaView className="flex-1 bg-white">
       {/* Background Video */}
-      <VideoView
-        player={player}
-        style={{ width: "100%", height: "120%", position: "absolute" }}
-        contentFit="cover"
-        nativeControls={false}
-      />
+      <VideoView player={player} style={{ width: "100%", height: "120%", position: "absolute" }} contentFit="cover"
+        nativeControls={false}/>
 
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1 px-6">
         {/* TOP SECTION: Header Text */}
@@ -116,7 +111,6 @@ export default function Page() {
                   className="w-full h-12 mb-4 bg-white/10 rounded-xl px-4 text-white border border-white/10"
                   keyboardType="email-address"
                   autoCapitalize="none"
-                  // CONNECTED STATE
                   value={emailAddress}
                   onChangeText={setEmailAddress}
                 />
@@ -131,7 +125,6 @@ export default function Page() {
                   placeholderTextColor="#9CA3AF"
                   className="w-full h-12 mb-4 bg-white/10 rounded-xl px-4 text-white border border-white/10"
                   secureTextEntry
-                  // CONNECTED STATE
                   value={password}
                   onChangeText={setPassword}
                 />
@@ -156,10 +149,8 @@ export default function Page() {
             </View>
 
             {/* Google Button */}
-            <TouchableOpacity 
-              onPress={onGoogleSignInPress}
-              className="w-full h-12 bg-white/10 border border-white/20 rounded-3xl flex-row justify-center items-center space-x-2"
-            >
+            <TouchableOpacity onPress={onGoogleSignInPress}
+              className="w-full h-12 bg-white/10 border border-white/20 rounded-3xl flex-row justify-center items-center space-x-2">
               <Ionicons name="logo-google" size={20} color="white" style={{ marginRight: 8 }} />
               <Text className="text-white font-medium text-base">Google</Text>
             </TouchableOpacity>
