@@ -14,6 +14,7 @@
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@react-navigation/native": "^7.1.8",
     "@supabase/supabase-js": "^2.91.0",
+    "dayjs": "^1.11.19",
     "expo": "~54.0.31",
     "expo-asset": "~12.0.12",
     "expo-av": "~16.0.8",

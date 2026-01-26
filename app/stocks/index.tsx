@@ -106,7 +106,7 @@ export default function Stocks() {
         <View className="px-6 mt-8">
             <Text className="text-gray-400 font-bold text-xs tracking-widest uppercase">Total Net Worth</Text>
             <Text className="text-5xl font-black text-gray-900 mt-2">
-                {totalValue.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })}
+                {totalValue.toLocaleString('de-DE', { minimumFractionDigits: 2, style: 'currency', currency: 'EUR' })}
             </Text>
 
             <View className="flex-row mt-3">
