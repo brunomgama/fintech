@@ -15,4 +15,11 @@ export const ACCOUNT_THEMES = [
     "bg-orange-400",
     "bg-green-500",
     "bg-purple-400",
-  ]
+    "bg-red-600",
+]
+
+export const CARD_TYPES = [
+    "Current",
+    "Savings",
+    "Investments"
+];

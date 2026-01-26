@@ -13,10 +13,13 @@ export const InputGroup = ({ label, prefix, icon, className, ...props }: InputGr
         <Text className="text-gray-500 font-semibold text-xs uppercase ml-1 mb-2 tracking-wide">
             {label}
         </Text>
-        <View className="bg-gray-100 h-14 rounded-xl px-4 flex-row items-center">
+        <View className="bg-gray-100 h-14 rounded-xl px-4 flex-row items-center overflow-hidden">
             {prefix && (<Text className="text-gray-900 text-lg font-bold mr-1">{prefix}</Text>)}
             {icon && (<Ionicons name={icon} size={20} color="#6B7280" style={{ marginRight: 10 }} className="mt-2" />)}
-            <TextInput placeholderTextColor="#9CA3AF" className="flex-1 text-gray-900 text-base font-semibold h-full" {...props} />
+            <TextInput placeholderTextColor="#9CA3AF" className="flex-1 text-gray-900 text-base font-semibold h-full" 
+              multiline={false} numberOfLines={1}
+              {...props} 
+            />
         </View>
     </View>
   );

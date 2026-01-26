@@ -1,27 +1,57 @@
+import { getAccountById, getNetWorth } from "@/api/account";
+import { useAuth } from "@/context/AuthContext";
+import { Account } from "@/types/account";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home() {
-  const router = useRouter();
+    const router = useRouter();
+
+    const {user} = useAuth();
+
+    const [loading, setLoading] = useState(true);
+    const[netWorth, setNetWorth]=useState(0);
+    const[referenceCard, setReferenceCard]=useState<Account|null>(null)
+
+    const getNetWorthValue = async () => {
+        if(user?.id) {
+            
+            // GET NET WORTH VALUE
+            getNetWorth(user.id)
+            .then((total) => setNetWorth(total))
+            .catch((e) => console.error("Error fetching net worth value!", e))
+            .finally(() => setLoading(false))
+
+            // GET REFERENCE CARD INFO
+            getAccountById("ac91a70a-6483-4696-8f96-a6c78bbabd94")
+            .then((account) => setReferenceCard(account))
+            .catch((e) => console.error("Error fetching reference card details!", e))
+            .finally(() => setLoading(false))
+
+        }
+    }
+
+    useFocusEffect(useCallback(() => { getNetWorthValue(); }, [user?.id]));
+
+
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
       
-      {/* 1. HEADER */}
       <View className="px-6 py-4 flex-row justify-end items-center">
-        {/* FIXED BELL BUTTON: Added 'justify-center' to vertically align the icon */}
         <TouchableOpacity className="w-10 h-10 border border-gray-100 rounded-full items-center justify-center">
             <Ionicons name="notifications-outline" size={20} color="black" />
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
-        
-        {/* 2. HERO: TOTAL NET WORTH */}
         <View className="px-6 mt-4 mb-8">
-            <Text className="text-6xl font-black text-slate-900 tracking-tighter">$124,592</Text>
+            <Text className="text-6xl font-black text-slate-900 tracking-tighter">
+                {netWorth.toLocaleString('de-DE', { minimumFractionDigits: 2, style: 'currency', currency: 'EUR' })}
+            </Text>
             <View className="flex-row items-center mt-2">
                 <View className="bg-green-100 px-3 py-1 rounded-full flex-row items-center mr-3">
                     <Ionicons name="arrow-up" size={12} color="#166534" />
@@ -42,10 +72,8 @@ export default function Home() {
         <View className="px-6 flex-row flex-wrap justify-between">
             
             {/* Widget A: SPENDING (Mini Chart) */}
-            <TouchableOpacity 
-                onPress={() => router.push("/stats")}
-                className="w-[48%] bg-gray-50 rounded-[32px] p-5 mb-4 justify-between h-48 border border-gray-100"
-            >
+            <TouchableOpacity onPress={() => router.push("/stats")}
+                className="w-[48%] bg-gray-50 rounded-[32px] p-5 mb-4 justify-between h-48 border border-gray-100">
                 <View className="flex-row justify-between items-start">
                     <View className="w-10 h-10 bg-white rounded-full items-center justify-center">
                         <Ionicons name="stats-chart" size={20} color="black" />
@@ -67,20 +95,22 @@ export default function Home() {
                 </View>
             </TouchableOpacity>
 
-            {/* Widget B: MAIN CARD */}
-            <TouchableOpacity 
-                onPress={() => router.push("/accounts")}
-                className="w-[48%] bg-black rounded-[32px] p-5 mb-4 justify-between h-48"
-            >
+            <TouchableOpacity onPress={() => router.push("/accounts")}
+                className="w-[48%] bg-black rounded-[32px] p-5 mb-4 justify-between h-48">
                 <View className="flex-row justify-between items-start">
-                    <Ionicons name="logo-apple" size={24} color="white" />
-                    <Ionicons name="wifi" size={20} color="rgba(255,255,255,0.5)" />
+                    <Ionicons name="card" size={24} color="white" />
+                    <Ionicons name="logo-rss" size={20} color="rgba(255,255,255,0.5)" />
                 </View>
-
                 <View>
-                    <Text className="text-white/60 font-mono text-xs mb-1">•••• 4242</Text>
-                    <Text className="text-2xl font-black text-white">$2,450</Text>
-                    <Text className="text-white/40 font-bold text-[10px] uppercase mt-1">Main Account</Text>
+                    <Text className="text-white/80 font-mono text-xs mb-1">
+                        •••• {referenceCard?.last_digits}
+                    </Text>
+                    <Text className="text-2xl font-black text-white">
+                        {referenceCard?.balance.toLocaleString('de-DE', { minimumFractionDigits: 2, style: 'currency', currency: 'EUR' })}
+                    </Text>
+                    <Text className="text-white/40 font-bold text-[10px] uppercase mt-1">
+                    {referenceCard?.name}
+                    </Text>
                 </View>
             </TouchableOpacity>
 
