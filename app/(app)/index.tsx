@@ -1,4 +1,5 @@
 import { getAccountById, getNetWorth } from "@/api/account";
+import RecentTransactionWidget from "@/components/transactions/RecentTransactions";
 import { useAuth } from "@/context/AuthContext";
 import { Account } from "@/types/account";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,10 +27,13 @@ export default function Home() {
             .finally(() => setLoading(false))
 
             // GET REFERENCE CARD INFO
+            // TODO: Hardcoded value in which i need to allow the user to select
+            // his prefered card using the settings page
             getAccountById("ac91a70a-6483-4696-8f96-a6c78bbabd94")
             .then((account) => setReferenceCard(account))
             .catch((e) => console.error("Error fetching reference card details!", e))
             .finally(() => setLoading(false))
+
 
         }
     }
@@ -73,7 +77,7 @@ export default function Home() {
             
             {/* Widget A: SPENDING (Mini Chart) */}
             <TouchableOpacity onPress={() => router.push("/stats")}
-                className="w-[48%] bg-gray-50 rounded-[32px] p-5 mb-4 justify-between h-48 border border-gray-100">
+                className="w-[48%] bg-gray-50 rounded-[2rem] p-5 mb-4 justify-between h-48 border border-gray-100">
                 <View className="flex-row justify-between items-start">
                     <View className="w-10 h-10 bg-white rounded-full items-center justify-center">
                         <Ionicons name="stats-chart" size={20} color="black" />
@@ -96,7 +100,7 @@ export default function Home() {
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => router.push("/accounts")}
-                className="w-[48%] bg-black rounded-[32px] p-5 mb-4 justify-between h-48">
+                className="w-[48%] bg-black rounded-[2rem] p-5 mb-4 justify-between h-48">
                 <View className="flex-row justify-between items-start">
                     <Ionicons name="card" size={24} color="white" />
                     <Ionicons name="logo-rss" size={20} color="rgba(255,255,255,0.5)" />
@@ -115,27 +119,11 @@ export default function Home() {
             </TouchableOpacity>
 
             {/* Widget C: RECENT TRANSACTION (Wide) */}
-            <TouchableOpacity 
-                onPress={() => router.push("/transactions")}
-                className="w-full bg-white border border-gray-100 rounded-[32px] p-5 mb-4 flex-row items-center justify-between shadow-sm"
-            >
-                <View className="flex-row items-center">
-                    <View className="w-12 h-12 bg-orange-100 rounded-full items-center justify-center mr-4">
-                        <Ionicons name="cafe" size={20} color="#EA580C" />
-                    </View>
-                    <View>
-                        <Text className="text-gray-900 font-bold text-lg">Starbucks</Text>
-                        <Text className="text-gray-400 text-xs font-bold uppercase">Today, 10:23 AM</Text>
-                    </View>
-                </View>
-                <Text className="text-xl font-bold text-gray-900">-$4.50</Text>
-            </TouchableOpacity>
+            <RecentTransactionWidget />
 
             {/* Widget D: INVESTMENTS */}
-            <TouchableOpacity 
-                onPress={() => router.push("/stocks")}
-                className="w-[48%] bg-white border border-gray-100 rounded-[32px] p-5 h-40 justify-between"
-            >
+            <TouchableOpacity onPress={() => router.push("/stocks")}
+                className="w-[48%] bg-white border border-gray-100 rounded-[2rem] p-5 h-40 justify-between">
                 <View className="w-10 h-10 bg-green-100 rounded-full items-center justify-center">
                     <Ionicons name="trending-up" size={20} color="#166534" />
                 </View>
