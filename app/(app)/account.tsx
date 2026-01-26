@@ -1,15 +1,11 @@
+import { fetchUserProfile } from "@/api/user";
+import { MenuItemAccount } from "@/components/MenuItemAccount";
 import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
-import { Ionicons } from "@expo/vector-icons";
+import { Profile } from "@/types/user";
 import { useEffect, useState } from "react";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-interface Profile {
-  first_name: string;
-  last_name: string;
-  image_url: string;
-}
 
 export default function Account() {
   const { user } = useAuth();
@@ -27,21 +23,15 @@ export default function Account() {
 
     const fetchProfile = async () => {
       try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('first_name, last_name, image_url')
-          .eq('id', user.id)
-          .single();
+        const data = await fetchUserProfile()
 
-        if (error) {
-           console.warn("Error fetching profile:", error);
-        } else if (data) {
-           setProfile({
-             first_name: data.first_name || meta?.firstName || "",
-             last_name: data.last_name || meta?.lastName || "",
-             image_url: data.image_url || meta?.avatarUrl || "",
-           });
-        }
+        if (data) {
+          setProfile({
+            first_name: data.first_name || meta?.firstName || "",
+            last_name: data.last_name || meta?.lastName || "",
+            image_url: data.image_url || meta?.avatarUrl || "",
+          });
+       }
       } finally {
         setLoading(false);
       }
@@ -93,31 +83,22 @@ export default function Account() {
 
         {/* 2. MENU LIST */}
         <View className="px-8 space-y-8 mb-12">
-            <MenuItem label="Security settings" />
-            <MenuItem label="Notifications" />
-            <MenuItem label="Linked Accounts" />
-            <MenuItem label="Get Support" />
+            <MenuItemAccount label="Security settings" />
+            <MenuItemAccount label="Notifications" />
+            <MenuItemAccount label="Linked Accounts" />
+            <MenuItemAccount label="Get Support" />
         </View>
 
       </ScrollView>
 
       {/* 3. LOG OUT BUTTON */}
       <View className="absolute bottom-10 left-8 right-8 mb-24">
-           <TouchableOpacity 
-             onPress={async () => await supabase.auth.signOut()} 
-             className="bg-black py-6 rounded-full items-center active:opacity-80 shadow-lg"
-           >
+           <TouchableOpacity onPress={async () => await supabase.auth.signOut()} 
+             className="bg-black py-6 rounded-full items-center active:opacity-80 shadow-lg">
                <Text className="text-white font-bold text-sm tracking-widest uppercase">Log Out</Text>
            </TouchableOpacity>
       </View>
-
     </SafeAreaView>
   );
 }
 
-const MenuItem = ({ label }: { label: string }) => (
-    <TouchableOpacity className="py-2 active:opacity-50 flex-row justify-between items-center">
-        <Text className="text-xl font-bold text-gray-800 tracking-tight">{label}</Text>
-        <Ionicons name="chevron-forward" size={20} color="gray" />
-    </TouchableOpacity>
-);
