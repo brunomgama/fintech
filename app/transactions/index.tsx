@@ -4,7 +4,7 @@ import { useTransactions } from "@/hooks/transactions/useTransactions";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useMemo } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { RefreshControl, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function TransactionsList() {
@@ -60,28 +60,24 @@ export default function TransactionsList() {
         </ScrollView>
       </View>
 
-      {loading && !refreshing ? (
-        <View className="mt-20"><ActivityIndicator size="large" color="#000" /></View>
-      ) : (
-        <ScrollView className="flex-1 px-6" contentContainerStyle={{ paddingBottom: 100 }} 
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
-            {transactions.length === 0 && (
-                <View className="items-center py-10 mt-10">
-                    <Text className="text-gray-400 font-bold">No transactions found</Text>
-                </View>
-            )}
-            {Object.keys(groupedTransactions).map((date) => (
-                <View key={date} className="mb-6">
-                    <Text className="text-gray-400 font-bold text-xs uppercase tracking-widest mb-3 ml-2">{date}</Text>
-                    <View className="bg-white border border-gray-100 rounded-[32px] overflow-hidden p-2 shadow-sm">
-                        {groupedTransactions[date].map((t) => (
-                             <TransactionItem key={t.id} transaction={t} onPress={() => router.push({ pathname: "/transactions/manage", params: { id: t.id } })} />
-                        ))}
-                    </View>
-                </View>
-            ))}
-        </ScrollView>
-      )}
+      <ScrollView className="flex-1 px-6" contentContainerStyle={{ paddingBottom: 100 }} 
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
+          {transactions.length === 0 && (
+              <View className="items-center py-10 mt-10">
+                  <Text className="text-gray-400 font-bold">No transactions found</Text>
+              </View>
+          )}
+          {Object.keys(groupedTransactions).map((date) => (
+              <View key={date} className="mb-6">
+                  <Text className="text-gray-400 font-bold text-xs uppercase tracking-widest mb-3 ml-2">{date}</Text>
+                  <View className="bg-white border border-gray-100 rounded-[32px] overflow-hidden p-2 shadow-sm">
+                      {groupedTransactions[date].map((t) => (
+                           <TransactionItem key={t.id} transaction={t} onPress={() => router.push({ pathname: "/transactions/manage", params: { id: t.id } })} />
+                      ))}
+                  </View>
+              </View>
+          ))}
+      </ScrollView>
     </SafeAreaView>
   );
 }

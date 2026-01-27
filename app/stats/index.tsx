@@ -1,6 +1,5 @@
 import CategoryRow from "@/components/stats/CategoryRow";
 import { ExpenseChart } from "@/components/stats/ExpenseChart";
-import { TimeframeSelector } from "@/components/stats/TimeframSelector";
 import { useStatistics } from "@/hooks/statistics/useStatistics";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -38,7 +37,7 @@ export default function Statistics() {
         </View>
 
         {/* CONTROLS */}
-        <TimeframeSelector selected={selectedTab} onSelect={setSelectedTab} />
+        {/* <TimeframeSelector selected={selectedTab} onSelect={setSelectedTab} /> */}
         <ExpenseChart data={chartData} loading={loading} />
 
         {/* BREAKDOWN LIST */}

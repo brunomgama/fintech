@@ -97,10 +97,8 @@ export default function Home() {
             </TouchableOpacity>
 
              {/* Widget E: SAVINGS GOAL */}
-            <TouchableOpacity 
-                onPress={() => router.push("/goals")}
-                className="w-[48%] bg-white border border-gray-100 rounded-[32px] p-5 h-40 justify-between"
-            >
+            <TouchableOpacity onPress={() => router.push("/goals")}
+                className="w-[48%] bg-white border border-gray-100 rounded-[32px] p-5 h-40 justify-between">
                 <View className="w-10 h-10 bg-blue-100 rounded-full items-center justify-center">
                     <Ionicons name="gift" size={20} color="#2563EB" />
                 </View>
@@ -124,9 +122,7 @@ export default function Home() {
 }
 
 const ActionButton = ({ icon, label, dark }: any) => (
-    <TouchableOpacity 
-        className={`flex-1 flex-row items-center justify-center py-3.5 rounded-2xl ${dark ? "bg-black" : "bg-gray-50 border border-gray-100"}`}
-    >
+    <TouchableOpacity className={`flex-1 flex-row items-center justify-center py-3.5 rounded-2xl ${dark ? "bg-black" : "bg-gray-50 border border-gray-100"}`}>
         <Ionicons name={icon} size={18} color={dark ? "white" : "black"} />
         <Text className={`font-bold ml-2 ${dark ? "text-white" : "text-gray-900"}`}>{label}</Text>
     </TouchableOpacity>
