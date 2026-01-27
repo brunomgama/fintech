@@ -1,4 +1,4 @@
-export type Timeframe = "Weekly" | "Monthly" | "Yearly";
+export type Timeframe = "Daily" | "Weekly" | "Monthly" | "Yearly";
 
 export interface ChartData {
   label: string;

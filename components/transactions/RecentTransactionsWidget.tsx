@@ -59,7 +59,7 @@ export default function RecentTransactionWidget() {
 
                 <Text className={`text-xl font-bold ${isPositive ? "text-green-600" : "text-gray-900"}`}>
                     {isPositive ? "+" : ""}
-                    {currentItem.amount.toLocaleString("de-DE", { style: "currency", currency: "EUR" })}
+                    {currentItem.amount.toLocaleString("de-DE", { minimumFractionDigits: 2, style: "currency", currency: "EUR" })}
                 </Text>
             </Animated.View>
         </View>

@@ -1,5 +1,7 @@
 import { getAccountById, getNetWorth } from "@/api/account";
-import RecentTransactionWidget from "@/components/transactions/RecentTransactions";
+import AccountWidget from "@/components/accounts/AccountWidget";
+import SpendingWidget from "@/components/stats/SpendingWidget";
+import RecentTransactionWidget from "@/components/transactions/RecentTransactionsWidget";
 import { useAuth } from "@/context/AuthContext";
 import { Account } from "@/types/account";
 import { Ionicons } from "@expo/vector-icons";
@@ -33,8 +35,6 @@ export default function Home() {
             .then((account) => setReferenceCard(account))
             .catch((e) => console.error("Error fetching reference card details!", e))
             .finally(() => setLoading(false))
-
-
         }
     }
 
@@ -76,47 +76,10 @@ export default function Home() {
         <View className="px-6 flex-row flex-wrap justify-between">
             
             {/* Widget A: SPENDING (Mini Chart) */}
-            <TouchableOpacity onPress={() => router.push("/stats")}
-                className="w-[48%] bg-gray-50 rounded-[2rem] p-5 mb-4 justify-between h-48 border border-gray-100">
-                <View className="flex-row justify-between items-start">
-                    <View className="w-10 h-10 bg-white rounded-full items-center justify-center">
-                        <Ionicons name="stats-chart" size={20} color="black" />
-                    </View>
-                    <View className="bg-white px-2 py-1 rounded-full">
-                         <Text className="text-[10px] font-bold text-red-500">-12%</Text>
-                    </View>
-                </View>
+            <SpendingWidget />
 
-                <View>
-                    <Text className="text-gray-400 font-bold text-xs uppercase mb-1">Spent (Oct)</Text>
-                    <Text className="text-2xl font-black text-gray-900 mb-3">$4,250</Text>
-                    {/* Mini Bar Chart Mock */}
-                    <View className="flex-row items-end justify-between h-8 space-x-1">
-                        {[40, 70, 30, 80, 50].map((h, i) => (
-                             <View key={i} style={{ height: `${h}%` }} className={`flex-1 rounded-sm ${i===3 ? 'bg-black' : 'bg-gray-300'}`} />
-                        ))}
-                    </View>
-                </View>
-            </TouchableOpacity>
-
-            <TouchableOpacity onPress={() => router.push("/accounts")}
-                className="w-[48%] bg-black rounded-[2rem] p-5 mb-4 justify-between h-48">
-                <View className="flex-row justify-between items-start">
-                    <Ionicons name="card" size={24} color="white" />
-                    <Ionicons name="logo-rss" size={20} color="rgba(255,255,255,0.5)" />
-                </View>
-                <View>
-                    <Text className="text-white/80 font-mono text-xs mb-1">
-                        •••• {referenceCard?.last_digits}
-                    </Text>
-                    <Text className="text-2xl font-black text-white">
-                        {referenceCard?.balance.toLocaleString('de-DE', { minimumFractionDigits: 2, style: 'currency', currency: 'EUR' })}
-                    </Text>
-                    <Text className="text-white/40 font-bold text-[10px] uppercase mt-1">
-                    {referenceCard?.name}
-                    </Text>
-                </View>
-            </TouchableOpacity>
+            {/* Widget B: Account n1 */}
+            <AccountWidget referenceCard={referenceCard} />
 
             {/* Widget C: RECENT TRANSACTION (Wide) */}
             <RecentTransactionWidget />

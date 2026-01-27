@@ -2,14 +2,15 @@ import { supabase } from "@/lib/supabase";
 import { CategoryBreakdown, ChartData, Timeframe } from "@/types/stats";
 import dayjs from "dayjs";
 
-// 1. Fetch Expenses (Fetch ALL, then filter by category type in JS)
+const TABLE_NAME = 'transactions';
+
+//***************** *************** *****************//
+//***************** CRUD OPERATIONS *****************//
+//***************** *************** *****************//
 export const fetchExpenses = async () => {
   const { data, error } = await supabase
-    .from('transactions')
-    .select(`
-      *,
-      category:categories ( name, icon, type )
-    `)
+    .from(TABLE_NAME)
+    .select(`*, category:categories ( name, icon, type )`)
     .order('date', { ascending: true });
 
   if (error) throw error;
@@ -17,7 +18,9 @@ export const fetchExpenses = async () => {
   return data.filter((t: any) => t.category?.type === 'expense');
 };
 
-// 2. Process Chart Data
+//***************** **************** *****************//
+//***************** EXTRA OPERATIONS *****************//
+//***************** **************** *****************//
 export const processChartData = (transactions: any[], timeframe: Timeframe) => {
   const now = dayjs();
   let data: ChartData[] = [];
@@ -62,7 +65,6 @@ export const processChartData = (transactions: any[], timeframe: Timeframe) => {
   return data;
 };
 
-// 3. Process Categories Breakdown
 export const processCategories = (transactions: any[]) => {
   const totalSpent = transactions.reduce((sum, t) => sum + Math.abs(t.amount), 0);
   const groups: Record<string, CategoryBreakdown> = {};
