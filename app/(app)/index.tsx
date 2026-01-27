@@ -1,8 +1,12 @@
 import { getAccountById, getNetWorth } from "@/api/account";
 import AccountWidget from "@/components/accounts/AccountWidget";
+import ActionButton from "@/components/ActionButton";
 import SpendingWidget from "@/components/stats/SpendingWidget";
+import StockWidget from "@/components/stocks/StockWidget";
+import { TrendBadge } from "@/components/stocks/TrendBadge";
 import RecentTransactionWidget from "@/components/transactions/RecentTransactionsWidget";
 import { useAuth } from "@/context/AuthContext";
+import { usePortfolio } from "@/hooks/stocks/usePortfolio";
 import { Account } from "@/types/account";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -12,35 +16,47 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Home() {
     const router = useRouter();
+    const { user } = useAuth();
 
-    const {user} = useAuth();
+    const [cashLoading, setCashLoading] = useState(true);
+    const [cashBalance, setCashBalance] = useState(0);
+    const [referenceCard, setReferenceCard] = useState<Account|null>(null);
 
-    const [loading, setLoading] = useState(true);
-    const[netWorth, setNetWorth]=useState(0);
-    const[referenceCard, setReferenceCard]=useState<Account|null>(null)
+    const { stats: stockStats, loading: stockLoading, refresh: refreshStocks } = usePortfolio();
+    const totalChange = stockStats.todayGain;
+    // OPTION A: Keep Net Worth Impact (Mathematically correct for "Total Net Worth")
+    // const totalChangePercent = totalNetWorth > 0 ? (totalChange / (totalNetWorth - totalChange)) * 100 : 0;
+    // OPTION B: Show Portfolio Performance (More exciting numbers, but technically applies only to the 'invested' part)
+    const investedValue = stockStats.totalValue;
+    const totalChangePercent = investedValue > 0 ? (totalChange / (investedValue - totalChange)) * 100 : 0;
 
-    const getNetWorthValue = async () => {
+
+
+    const totalNetWorth = cashBalance + stockStats.totalValue;
+    const isLoading = cashLoading || stockLoading;
+
+    const fetchCashData = async () => {
         if(user?.id) {
-            
+                        
             // GET NET WORTH VALUE
             getNetWorth(user.id)
-            .then((total) => setNetWorth(total))
-            .catch((e) => console.error("Error fetching net worth value!", e))
-            .finally(() => setLoading(false))
+                .then(setCashBalance)
+                .catch(console.error)
+                .finally(() => setCashLoading(false));
 
             // GET REFERENCE CARD INFO
             // TODO: Hardcoded value in which i need to allow the user to select
             // his prefered card using the settings page
             getAccountById("ac91a70a-6483-4696-8f96-a6c78bbabd94")
-            .then((account) => setReferenceCard(account))
-            .catch((e) => console.error("Error fetching reference card details!", e))
-            .finally(() => setLoading(false))
+                .then(setReferenceCard)
+                .catch(console.error);
         }
     }
 
-    useFocusEffect(useCallback(() => { getNetWorthValue(); }, [user?.id]));
-
-
+    useFocusEffect(useCallback(() => { 
+        fetchCashData(); 
+        refreshStocks();
+    }, [user?.id]));
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
@@ -52,16 +68,17 @@ export default function Home() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        
+        {/* HEADER: TOTAL NET WORTH */}
         <View className="px-6 mt-4 mb-8">
             <Text className="text-6xl font-black text-slate-900 tracking-tighter">
-                {netWorth.toLocaleString('de-DE', { minimumFractionDigits: 2, style: 'currency', currency: 'EUR' })}
+                {isLoading ? "..." : totalNetWorth.toLocaleString('de-DE', { minimumFractionDigits: 2, style: 'currency', currency: 'EUR' })}
             </Text>
+            
+            {/* Dynamic Trend Badge */}
             <View className="flex-row items-center mt-2">
-                <View className="bg-green-100 px-3 py-1 rounded-full flex-row items-center mr-3">
-                    <Ionicons name="arrow-up" size={12} color="#166534" />
-                    <Text className="text-green-800 font-bold text-xs ml-1">+$1,203 (2.4%)</Text>
-                </View>
-                <Text className="text-gray-400 font-bold text-xs uppercase tracking-widest">Total Net Worth</Text>
+                {!isLoading && (<TrendBadge value={totalChange} percentage={totalChangePercent} currency="€" />)}
+                <Text className="text-gray-400 font-bold text-xs uppercase tracking-widest ml-3">Total Net Worth</Text>
             </View>
         </View>
 
@@ -74,7 +91,6 @@ export default function Home() {
 
         {/* 4. BENTO GRID WIDGETS */}
         <View className="px-6 flex-row flex-wrap justify-between">
-            
             {/* Widget A: SPENDING (Mini Chart) */}
             <SpendingWidget />
 
@@ -84,19 +100,10 @@ export default function Home() {
             {/* Widget C: RECENT TRANSACTION (Wide) */}
             <RecentTransactionWidget />
 
-            {/* Widget D: INVESTMENTS */}
-            <TouchableOpacity onPress={() => router.push("/stocks")}
-                className="w-[48%] bg-white border border-gray-100 rounded-[2rem] p-5 h-40 justify-between">
-                <View className="w-10 h-10 bg-green-100 rounded-full items-center justify-center">
-                    <Ionicons name="trending-up" size={20} color="#166534" />
-                </View>
-                <View>
-                    <Text className="text-gray-400 font-bold text-xs uppercase">Portfolio</Text>
-                    <Text className="text-xl font-black text-gray-900">+2.4%</Text>
-                </View>
-            </TouchableOpacity>
+            {/* Pass stock data down to the widget */}
+            <StockWidget stats={stockStats} loading={stockLoading} />
 
-             {/* Widget E: SAVINGS GOAL */}
+             {/* Savings Goal */}
             <TouchableOpacity onPress={() => router.push("/goals")}
                 className="w-[48%] bg-white border border-gray-100 rounded-[32px] p-5 h-40 justify-between">
                 <View className="w-10 h-10 bg-blue-100 rounded-full items-center justify-center">
@@ -120,10 +127,3 @@ export default function Home() {
     </SafeAreaView>
   );
 }
-
-const ActionButton = ({ icon, label, dark }: any) => (
-    <TouchableOpacity className={`flex-1 flex-row items-center justify-center py-3.5 rounded-2xl ${dark ? "bg-black" : "bg-gray-50 border border-gray-100"}`}>
-        <Ionicons name={icon} size={18} color={dark ? "white" : "black"} />
-        <Text className={`font-bold ml-2 ${dark ? "text-white" : "text-gray-900"}`}>{label}</Text>
-    </TouchableOpacity>
-);

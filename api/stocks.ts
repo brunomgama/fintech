@@ -1,20 +1,21 @@
 import { supabase } from "@/lib/supabase";
 import { EnrichedStock, StockHolding } from "@/types/stocks";
 
-// 1. Fetch User's Portfolio
+const TABLE_NAME = 'portfolio';
+
+//***************** *************** *****************//
+//***************** CRUD OPERATIONS *****************//
+//***************** *************** *****************//
 export const fetchPortfolio = async () => {
   const { data, error } = await supabase
-    .from('portfolio')
-    .select('*')
-    .order('symbol', { ascending: true });
+    .from(TABLE_NAME).select('*').order('symbol', { ascending: true });
 
   if (error) throw error;
   return data as StockHolding[];
 };
 
-// 2. Add Stock
 export const addToPortfolio = async (userId: string, symbol: string, name: string, shares: number, type: 'stock' | 'etf' | 'crypto') => {
-    const { error } = await supabase.from('portfolio').insert({
+    const { error } = await supabase.from(TABLE_NAME).insert({
         user_id: userId,
         symbol: symbol.toUpperCase(),
         name,
@@ -24,23 +25,17 @@ export const addToPortfolio = async (userId: string, symbol: string, name: strin
     if (error) throw error;
 };
 
-// 3. Update Stock (NEW)
 export const updatePortfolio = async (id: string, shares: number, type: string) => {
-    const { error } = await supabase
-        .from('portfolio')
-        .update({ shares, asset_type: type })
-        .eq('id', id);
+    const { error } = await supabase.from(TABLE_NAME).update({ shares, asset_type: type }).eq('id', id);
         
     if (error) throw error;
 };
 
-// 4. Delete Stock
 export const removeFromPortfolio = async (id: string) => {
-    const { error } = await supabase.from('portfolio').delete().eq('id', id);
+    const { error } = await supabase.from(TABLE_NAME).delete().eq('id', id);
     if (error) throw error;
 };
 
-// 5. Bulk Import
 export const bulkImportPortfolio = async (userId: string, stocks: { symbol: string, name: string, shares: number }[]) => {
     const records = stocks.map(s => ({
         user_id: userId,
@@ -49,13 +44,13 @@ export const bulkImportPortfolio = async (userId: string, stocks: { symbol: stri
         shares: s.shares
     }));
 
-    const { error } = await supabase.from('portfolio').insert(records);
+    const { error } = await supabase.from(TABLE_NAME).insert(records);
     if (error) throw error;
 };
 
-// ---------------------------------------------------------
-// EXTERNAL API (Yahoo Finance)
-// ---------------------------------------------------------
+//***************** **************** *****************//
+//***************** EXTRA OPERATIONS *****************//
+//***************** **************** *****************//
 export const fetchLivePrices = async (holdings: StockHolding[]): Promise<EnrichedStock[]> => {
   const promises = holdings.map(async (stock) => {
     try {
